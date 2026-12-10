@@ -53,6 +53,51 @@ class TestPIDController(unittest.TestCase):
         with self.assertRaises(ValueError):
             pid.compute(measurement=0.0, dt=-0.1)
 
+    def test_anti_windup_prevents_integral_growth_during_saturation(self) -> None:
+        pid_aw = PIDController(
+            kp=5.0,
+            ki=2.0,
+            kd=0.0,
+            setpoint=10.0,
+            output_limits=(-10.0, 10.0),
+            anti_windup=True,
+        )
+        pid_no_aw = PIDController(
+            kp=5.0,
+            ki=2.0,
+            kd=0.0,
+            setpoint=10.0,
+            output_limits=(-10.0, 10.0),
+            anti_windup=False,
+        )
+
+        for _ in range(20):
+            out_aw = pid_aw.compute(measurement=0.0, dt=0.1)
+            out_no_aw = pid_no_aw.compute(measurement=0.0, dt=0.1)
+            self.assertAlmostEqual(out_aw, 10.0)
+            self.assertAlmostEqual(out_no_aw, 10.0)
+
+        self.assertAlmostEqual(pid_aw.integral, 0.0)
+        self.assertAlmostEqual(pid_no_aw.integral, 20.0)
+
+    def test_anti_windup_allows_unwinding_when_error_reverses(self) -> None:
+        pid = PIDController(
+            kp=0.0,
+            ki=2.0,
+            kd=0.0,
+            setpoint=1.0,
+            output_limits=(0.0, 10.0),
+            anti_windup=True,
+        )
+        for _ in range(10):
+            pid.compute(measurement=0.0, dt=1.0)
+        # Saturates at ki * 5.0 = 10.0; integral stops at 5.0
+        self.assertAlmostEqual(pid.integral, 5.0)
+
+        # Reverse error (measurement > setpoint) should immediately unwind integral
+        pid.compute(measurement=2.0, dt=1.0)
+        self.assertAlmostEqual(pid.integral, 4.0)
+
 
 if __name__ == "__main__":
     unittest.main()
