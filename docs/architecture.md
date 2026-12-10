@@ -20,3 +20,7 @@ Kontroler PID menghitung sinyal kendali $u(t)$ berdasarkan galat $e(t) = r(t) - 
 $$u_k = K_p e_k + K_i \sum_{j=1}^{k} e_j \Delta t + K_d \frac{e_k - e_{k-1}}{\Delta t}$$
 
 Implementasi Python berada di `ros2_ws/src/robot_control/pid_controller.py`.
+
+### Anti-Windup (Conditional Integration)
+
+Saat aktuator mengalami saturasi (`output_limits`) dan tanda galat mendorong keluaran semakin melewati batas saturasi, akumulasi integral dihentikan sementara (*clamping anti-windup*) agar tidak terjadi *overshoot* berlebih ketika setpoint tercapai.
