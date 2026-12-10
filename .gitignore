@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# C / C++ / Firmware (PlatformIO & CMake)
+build/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+.pio/
+
+# ROS 2 workspace artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# KiCad / CAD temporary files
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
